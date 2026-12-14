@@ -49,3 +49,20 @@ class Application(models.Model):
 
     def __str__(self):
         return f"{self.position} @ {self.company}"
+
+
+class StatusChange(models.Model):
+    application = models.ForeignKey(
+        Application,
+        on_delete=models.CASCADE,
+        related_name="status_changes",
+    )
+    old_status = models.CharField(max_length=20, choices=Application.Status.choices)
+    new_status = models.CharField(max_length=20, choices=Application.Status.choices)
+    changed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-changed_at", "-id"]
+
+    def __str__(self):
+        return f"{self.application}: {self.old_status} -> {self.new_status}"
